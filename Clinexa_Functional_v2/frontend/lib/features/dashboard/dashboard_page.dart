@@ -53,6 +53,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final now = DateTime.tryParse('${summary['hospital_now']}') ?? DateTime.now();
     final today = List<dynamic>.from(summary['today_schedule'] as List? ?? []);
     final visitsToday = summary['visits_today'] ?? '—';
+    final waitingCount = summary['waiting_visits'] ?? '—';
     final activeTasks = summary['active_care_tasks'] ?? '—';
     final unread = summary['unread_notifications'] ?? '—';
     final activity = List<dynamic>.from(summary['appointment_activity'] as List? ?? []);
@@ -65,7 +66,7 @@ class _DashboardPageState extends State<DashboardPage> {
       if (loading) ...List.generate(3, (_) => Padding(padding: EdgeInsets.only(bottom: 12), child: CxSkeleton(height: 68))),
       if (!loading && queue.isEmpty) CxEmptyState(icon: Icons.groups_outlined, title: 'A clear waiting room', message: 'Patients appear here after check-in.'),
       if (!loading) ...queue.take(6).map((a) => Padding(padding: EdgeInsets.only(bottom: 14), child: Row(children: [
-        Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(14)), child: Text(patientName(a['patient_id'])[0].toUpperCase(), style: TextStyle(color: ClinexaTheme.primary, fontWeight: FontWeight.w700))),
+        Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(14)), child: Text(patientName(a['patient_id']).trim().isEmpty ? '?' : patientName(a['patient_id']).trim()[0].toUpperCase(), style: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer, fontWeight: FontWeight.w700))),
         SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(patientName(a['patient_id']), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)), SizedBox(height: 4), Text('${a['queue_token'] ?? time(a)} • ${a['reason'] ?? 'Consultation'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12))])),
         SizedBox(width: 8), CxStatusChip(label: '${a['status']}'.replaceAll('_', ' '), color: a['status'] == 'in_consultation' ? ClinexaTheme.primary : ClinexaTheme.warning),
       ]))),
@@ -76,7 +77,7 @@ class _DashboardPageState extends State<DashboardPage> {
       if (loading) CxSkeleton(height: 160),
       if (!loading && summary.containsKey('today_schedule') && today.isEmpty) CxEmptyState(icon: Icons.event_available_outlined, title: 'No visits today', message: 'Book an appointment from the scheduling workspace.'),
       if (!loading) ...today.take(5).map((a) => Padding(padding: EdgeInsets.only(bottom: 14), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 54, child: Text(time(a), style: TextStyle(fontWeight: FontWeight.w700, color: ClinexaTheme.primary, fontSize: 13))),
+        SizedBox(width: 54, child: Text(time(a), style: TextStyle(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary, fontSize: 13))),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${a['patient_name'] ?? patientName(a['patient_id'])}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)), SizedBox(height: 4), Text('${a['appointment_type']}'.replaceAll('_', ' '), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12))])),
         CxStatusChip(label: '${a['status']}'.replaceAll('_', ' ')),
       ]))),
