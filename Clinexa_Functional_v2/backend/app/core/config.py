@@ -1,10 +1,12 @@
 import secrets
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from functools import lru_cache
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     APP_NAME: str = "Clinexa"
+    HOSPITAL_TIMEZONE: str = "Asia/Kolkata"
     ENVIRONMENT: str = "development"
     API_V1_PREFIX: str = "/api/v1"
     DATABASE_URL: str = "sqlite:///./clinexa_dev.db"
@@ -29,6 +31,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def production_configuration(self):
+        try:
+            ZoneInfo(self.HOSPITAL_TIMEZONE)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError("HOSPITAL_TIMEZONE must be a valid IANA timezone") from exc
         if self.ENVIRONMENT.lower() in {"production", "prod"}:
             if self.SECRET_KEY in {"development-only-change-me", "CHANGE_ME_TO_A_LONG_RANDOM_SECRET"} or len(self.SECRET_KEY) < 32:
                 raise ValueError("Production requires a random SECRET_KEY of at least 32 characters")
