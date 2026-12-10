@@ -18,7 +18,7 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
     },
     "Nurse": {
         "patient.demographics.read", "patient.demographics.write", "patient.clinical.read", "patient.clinical.write",
-        "doctors.read", "appointments.read", "documents.read", "documents.upload", "documents.ocr", "messages.read", "messages.send", "lab.orders.read", "lab.orders.manage", "medication.catalog.read",
+        "doctors.read", "appointments.read", "documents.read", "documents.upload", "messages.read", "messages.send", "lab.orders.read", "lab.orders.manage", "medication.catalog.read",
     },
     "Receptionist": {
         "patient.demographics.read", "patient.demographics.write", "doctors.read", "appointments.read", "appointments.create",
