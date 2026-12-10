@@ -13,10 +13,7 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   Map<String, dynamic> summary = {};
   List<dynamic> queue = [];
-  List<dynamic> notifications = [];
-  List<dynamic> appointments = [];
   List<dynamic> patients = [];
-  List<dynamic> tasks = [];
   bool loading = true;
   String? error;
 
@@ -33,10 +30,7 @@ class _DashboardPageState extends State<DashboardPage> {
     await Future.wait([
       fetch('admin/dashboard', (d) => summary = Map<String, dynamic>.from(d)),
       fetch('appointments/queue/active', (d) => queue = List<dynamic>.from(d)),
-      fetch('notifications', (d) => notifications = List<dynamic>.from(d)),
-      fetch('appointments', (d) => appointments = List<dynamic>.from(d)),
       fetch('patients', (d) => patients = List<dynamic>.from(d)),
-      fetch('care-tasks', (d) => tasks = List<dynamic>.from(d)),
     ]);
     if (mounted) setState(() { loading = false; error = errors.isEmpty ? null : errors.toSet().join('\n'); });
   }
@@ -56,10 +50,12 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final today = appointments.where((a) => sameDay(a, now)).toList()..sort((a, b) => '${a['start_at']}'.compareTo('${b['start_at']}'));
-    final activeTasks = tasks.where((t) => !['completed', 'cancelled'].contains(t['status'])).length;
-    final unread = notifications.where((n) => n['is_read'] != true).length;
+    final now = DateTime.tryParse('${summary['hospital_now']}') ?? DateTime.now();
+    final today = List<dynamic>.from(summary['today_schedule'] as List? ?? []);
+    final visitsToday = summary['visits_today'] ?? '—';
+    final activeTasks = summary['active_care_tasks'] ?? '—';
+    final unread = summary['unread_notifications'] ?? '—';
+    final activity = List<dynamic>.from(summary['appointment_activity'] as List? ?? []);
     final greeting = now.hour < 12 ? 'Good morning' : now.hour < 17 ? 'Good afternoon' : 'Good evening';
     final name = '${Api.currentUser?['full_name'] ?? ''}'.split(' ').first;
     final pad = MediaQuery.sizeOf(context).width < 600 ? 18.0 : 30.0;
@@ -75,13 +71,13 @@ class _DashboardPageState extends State<DashboardPage> {
       ]))),
     ]));
     final schedule = CxSurface(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      CxSectionHeader(title: 'Today’s schedule', subtitle: '${today.length} scheduled visits', action: link('View all', 'appointments')),
+      CxSectionHeader(title: 'Today’s schedule', subtitle: '$visitsToday scheduled visits', action: link('View all', 'appointments')),
       SizedBox(height: 16),
       if (loading) CxSkeleton(height: 160),
-      if (!loading && today.isEmpty) CxEmptyState(icon: Icons.event_available_outlined, title: 'No visits today', message: 'Book an appointment from the scheduling workspace.'),
+      if (!loading && summary.containsKey('today_schedule') && today.isEmpty) CxEmptyState(icon: Icons.event_available_outlined, title: 'No visits today', message: 'Book an appointment from the scheduling workspace.'),
       if (!loading) ...today.take(5).map((a) => Padding(padding: EdgeInsets.only(bottom: 14), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(width: 54, child: Text(time(a), style: TextStyle(fontWeight: FontWeight.w700, color: ClinexaTheme.primary, fontSize: 13))),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(patientName(a['patient_id']), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)), SizedBox(height: 4), Text('${a['appointment_type']}'.replaceAll('_', ' '), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12))])),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${a['patient_name'] ?? patientName(a['patient_id'])}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)), SizedBox(height: 4), Text('${a['appointment_type']}'.replaceAll('_', ' '), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12))])),
         CxStatusChip(label: '${a['status']}'.replaceAll('_', ' ')),
       ]))),
     ]));
@@ -92,7 +88,7 @@ class _DashboardPageState extends State<DashboardPage> {
         subtitle: 'Your patients, care team and daily operations — together in one calm workspace.',
         icon: Icons.monitor_heart_rounded,
         stats: [
-          CxHeroStat(value: loading ? '—' : '${today.length}', label: 'visits today', icon: Icons.calendar_today_outlined),
+          CxHeroStat(value: loading ? '—' : '$visitsToday', label: 'visits today', icon: Icons.calendar_today_outlined),
           CxHeroStat(value: loading ? '—' : '${queue.length}', label: 'waiting now', icon: Icons.groups_2_outlined),
           CxHeroStat(value: loading ? '—' : '$unread', label: 'unread', icon: Icons.notifications_none_rounded),
         ],
@@ -115,7 +111,7 @@ class _DashboardPageState extends State<DashboardPage> {
       if (error != null) ...[CxErrorBanner(message: error!, onRetry: load), SizedBox(height: 16)],
       CxAdaptiveGrid(minItemWidth: 185, children: [
         CxMetricCard(label: 'Registered patients', value: loading ? '—' : '${summary['patients'] ?? '—'}', caption: 'Across your hospital', icon: Icons.people_outline_rounded),
-        CxMetricCard(label: 'Today’s visits', value: loading ? '—' : '${today.length}', caption: 'Scheduled for today', icon: Icons.calendar_today_outlined, tone: ClinexaTheme.accent),
+        CxMetricCard(label: 'Today’s visits', value: loading ? '—' : '$visitsToday', caption: 'Scheduled for today', icon: Icons.calendar_today_outlined, tone: ClinexaTheme.accent),
         CxMetricCard(label: 'Active care tasks', value: loading ? '—' : '$activeTasks', caption: 'Open and in progress', icon: Icons.checklist_rounded, tone: ClinexaTheme.warning),
         CxMetricCard(label: 'Waiting room', value: loading ? '—' : '${queue.length}', caption: 'Checked in or consulting', icon: Icons.meeting_room_outlined, tone: ClinexaTheme.primary),
       ]),
@@ -129,9 +125,9 @@ class _DashboardPageState extends State<DashboardPage> {
       LayoutBuilder(builder: (_, c) => c.maxWidth < 900 ? Column(children: [flow, SizedBox(height: 16), schedule]) : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 6, child: flow), SizedBox(width: 18), Expanded(flex: 5, child: schedule)])),
       SizedBox(height: 24),
       CxSurface(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CxSectionHeader(title: 'Appointment activity', subtitle: 'Daily visit counts over the last seven days in the current appointment list.'),
+        CxSectionHeader(title: 'Appointment activity', subtitle: 'Daily visit counts over the last seven hospital-local days.'),
         SizedBox(height: 20),
-        if (loading) CxSkeleton(height: 110) else _ActivityStrip(appointments: appointments),
+        if (loading) CxSkeleton(height: 110) else if (activity.length == 7) _ActivityStrip(activity: activity) else Text('Activity is unavailable. Refresh to retry.'),
       ])),
       SizedBox(height: 18),
       CxSurface(color: Theme.of(context).colorScheme.primaryContainer, child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 14, runSpacing: 10, children: [
@@ -143,13 +139,12 @@ class _DashboardPageState extends State<DashboardPage> {
 }
 
 class _ActivityStrip extends StatelessWidget {
-  final List<dynamic> appointments;
-  const _ActivityStrip({required this.appointments});
+  final List<dynamic> activity;
+  const _ActivityStrip({required this.activity});
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final days = List.generate(7, (i) => DateTime(now.year, now.month, now.day).subtract(Duration(days: 6 - i)));
-    final counts = days.map((d) => appointments.where((a) { final at = DateTime.tryParse('${a['start_at']}'); return at != null && at.year == d.year && at.month == d.month && at.day == d.day; }).length).toList();
+    final days = activity.map((a) => DateTime.parse('${a['date']}')).toList();
+    final counts = activity.map((a) => (a['count'] as num).toInt()).toList();
     final max = counts.fold<int>(1, (a, b) => a > b ? a : b);
     return Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(7, (i) => Expanded(child: Semantics(label: '${days[i].day}/${days[i].month}: ${counts[i]} appointments', child: Padding(padding: EdgeInsets.symmetric(horizontal: 5), child: Column(children: [
       Text('${counts[i]}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)), SizedBox(height: 7),
