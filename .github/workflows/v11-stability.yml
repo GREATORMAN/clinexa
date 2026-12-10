@@ -1,7 +1,7 @@
 name: Clinexa V11 stability checks
 on:
   push:
-    branches: [codex/clinexa-v11-stability]
+    branches: [codex/clinexa-v11-stability, codex/clinexa-v11-demo-local]
   workflow_dispatch:
 permissions:
   contents: read
