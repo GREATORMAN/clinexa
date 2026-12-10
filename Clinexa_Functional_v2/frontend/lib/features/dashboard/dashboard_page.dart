@@ -60,7 +60,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final name = '${Api.currentUser?['full_name'] ?? ''}'.split(' ').first;
     final pad = MediaQuery.sizeOf(context).width < 600 ? 18.0 : 30.0;
     final flow = CxSurface(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      CxSectionHeader(title: 'Waiting room', subtitle: '${queue.length} active visits', action: link('Manage queue', 'appointments')),
+      CxSectionHeader(title: 'Waiting room', subtitle: '$waitingCount active visits', action: link('Manage queue', 'appointments')),
       SizedBox(height: 16),
       if (loading) ...List.generate(3, (_) => Padding(padding: EdgeInsets.only(bottom: 12), child: CxSkeleton(height: 68))),
       if (!loading && queue.isEmpty) CxEmptyState(icon: Icons.groups_outlined, title: 'A clear waiting room', message: 'Patients appear here after check-in.'),
@@ -89,7 +89,7 @@ class _DashboardPageState extends State<DashboardPage> {
         icon: Icons.monitor_heart_rounded,
         stats: [
           CxHeroStat(value: loading ? '—' : '$visitsToday', label: 'visits today', icon: Icons.calendar_today_outlined),
-          CxHeroStat(value: loading ? '—' : '${queue.length}', label: 'waiting now', icon: Icons.groups_2_outlined),
+          CxHeroStat(value: loading ? '—' : '$waitingCount', label: 'waiting now', icon: Icons.groups_2_outlined),
           CxHeroStat(value: loading ? '—' : '$unread', label: 'unread', icon: Icons.notifications_none_rounded),
         ],
         actions: [
@@ -113,7 +113,7 @@ class _DashboardPageState extends State<DashboardPage> {
         CxMetricCard(label: 'Registered patients', value: loading ? '—' : '${summary['patients'] ?? '—'}', caption: 'Across your hospital', icon: Icons.people_outline_rounded),
         CxMetricCard(label: 'Today’s visits', value: loading ? '—' : '$visitsToday', caption: 'Scheduled for today', icon: Icons.calendar_today_outlined, tone: ClinexaTheme.accent),
         CxMetricCard(label: 'Active care tasks', value: loading ? '—' : '$activeTasks', caption: 'Open and in progress', icon: Icons.checklist_rounded, tone: ClinexaTheme.warning),
-        CxMetricCard(label: 'Waiting room', value: loading ? '—' : '${queue.length}', caption: 'Checked in or consulting', icon: Icons.meeting_room_outlined, tone: ClinexaTheme.primary),
+        CxMetricCard(label: 'Waiting room', value: loading ? '—' : '$waitingCount', caption: 'Checked in or consulting', icon: Icons.meeting_room_outlined, tone: ClinexaTheme.primary),
       ]),
       SizedBox(height: 24),
       CxAdaptiveGrid(minItemWidth: 220, children: [
