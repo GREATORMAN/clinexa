@@ -17,3 +17,4 @@ pypdfium2>=4.30
 
 alembic>=1.14,<2
 cryptography>=44,<47
+tzdata>=2025.2
