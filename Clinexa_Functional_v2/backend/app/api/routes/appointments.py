@@ -1,4 +1,6 @@
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+from app.core.config import get_settings
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -24,13 +26,23 @@ TRANSITIONS = {
 }
 
 
+def hospital_now():
+    # Existing appointment timestamps are naive hospital-local wall times.
+    return datetime.now(ZoneInfo(get_settings().HOSPITAL_TIMEZONE)).replace(tzinfo=None)
+
+
 def check_slot(db, doctor, start_at, exclude=None):
     # Existing appointment timestamps are hospital-local, without timezone.
     if start_at.tzinfo is not None:
         raise HTTPException(422, "Use hospital-local appointment time without timezone")
-    if start_at < datetime.now():
+    if start_at < hospital_now():
         raise HTTPException(422, "Choose a future appointment time")
-    duration = timedelta(minutes=max(1, doctor.consultation_minutes))
+    # PostgreSQL row lock serializes concurrent booking/reschedule requests
+    # for this doctor until the caller commits or rolls back.
+    locked_doctor = db.scalar(select(Doctor).where(Doctor.id == doctor.id).with_for_update().execution_options(populate_existing=True))
+    if not locked_doctor or not locked_doctor.is_active:
+        raise HTTPException(409, "Doctor is unavailable")
+    duration = timedelta(minutes=max(1, locked_doctor.consultation_minutes))
     query = select(Appointment).where(Appointment.doctor_id == doctor.id,
         Appointment.start_at > start_at - duration, Appointment.start_at < start_at + duration)
     if exclude:
