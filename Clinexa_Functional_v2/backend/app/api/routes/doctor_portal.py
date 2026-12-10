@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from app.api.routes.appointments import hospital_now
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
@@ -42,7 +43,7 @@ def _appointment_view(db: Session, appointment: Appointment) -> dict:
 @router.get("/workspace")
 def workspace(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     _, doctor = _doctor_profile(db, user)
-    now = datetime.utcnow()
+    now = hospital_now()
     start_day = datetime(now.year, now.month, now.day)
     end_day = start_day + timedelta(days=1)
     upcoming_end = now + timedelta(days=14)
