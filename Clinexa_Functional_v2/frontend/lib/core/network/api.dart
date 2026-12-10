@@ -147,11 +147,15 @@ class Api {
   static String errorMessage(Object error) {
     if (error is DioException) {
       final data = error.response?.data;
-      if (error.response?.statusCode == 401) return 'Your session has ended. Sign in again to continue.';
+      final isLogin = error.requestOptions.uri.path.endsWith('/auth/login');
+      if (error.response?.statusCode == 401 && !isLogin) {
+        return 'Your session has ended. Sign in again to continue.';
+      }
       if (data is Map && data['detail'] is List) {
         return (data['detail'] as List).map((x) => x is Map ? x['msg']?.toString() ?? 'Invalid value' : x.toString()).join(' • ');
       }
       if (data is Map && data['detail'] != null) return data['detail'].toString();
+      if (error.response?.statusCode == 401 && isLogin) return 'Invalid email or password.';
       if (error.type == DioExceptionType.connectionError || error.response == null) {
         return 'Cannot reach the Clinexa backend. Keep FastAPI running and check the phone USB connection.';
       }

@@ -215,14 +215,19 @@ class _LoginPageState extends State<LoginPage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: ClinexaTheme.rose,
+              color: scheme.errorContainer,
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: ClinexaTheme.emergency.withValues(alpha: .14)),
+              border: Border.all(color: scheme.error.withValues(alpha: .35)),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.error_outline_rounded, color: ClinexaTheme.emergency, size: 19),
+              Icon(Icons.error_outline_rounded, color: scheme.onErrorContainer, size: 19),
               const SizedBox(width: 9),
-              Expanded(child: Text(error!, style: const TextStyle(fontSize: 10.8, height: 1.4))),
+              Expanded(
+                child: Text(
+                  error!,
+                  style: TextStyle(color: scheme.onErrorContainer, fontSize: 13, height: 1.4),
+                ),
+              ),
             ]),
           ),
         ],

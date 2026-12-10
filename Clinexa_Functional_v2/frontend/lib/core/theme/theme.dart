@@ -311,7 +311,12 @@ class ClinexaTheme {
       inputDecorationTheme: base.inputDecorationTheme.copyWith(
         fillColor: scheme.surfaceContainerLow,
         labelStyle: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
+        floatingLabelStyle: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700),
         hintStyle: TextStyle(color: scheme.onSurfaceVariant.withValues(alpha: .72)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide(color: scheme.primary, width: 1.6),
+        ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
           borderSide: BorderSide(color: scheme.outlineVariant),
