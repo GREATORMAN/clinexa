@@ -158,7 +158,7 @@ class _MedicineCentrePageState extends State<MedicineCentrePage> {
           CxSurface(
             padding: EdgeInsets.all(13),
             child: Row(children: [
-              CircleAvatar(radius: 22, backgroundColor: Theme.of(context).colorScheme.primaryContainer, foregroundColor: ClinexaTheme.primary, child: Text((selected?['full_name']?.toString() ?? 'P').substring(0, 1).toUpperCase(), style: TextStyle(fontWeight: FontWeight.w800))),
+              CircleAvatar(radius: 22, backgroundColor: Theme.of(context).colorScheme.primaryContainer, foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer, child: Text((selected?['full_name']?.toString().trim().isNotEmpty == true ? selected!['full_name'].toString().trim()[0] : 'P').toUpperCase(), style: TextStyle(fontWeight: FontWeight.w800))),
               SizedBox(width: 11),
               Expanded(child: DropdownButtonFormField<String>(isExpanded: true, 
                 value: patientId,
