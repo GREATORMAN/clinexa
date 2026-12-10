@@ -125,8 +125,8 @@ def cancel(appointment_id: str, db: Session = Depends(get_db), user: User = Depe
     row = db.scalar(select(Appointment).where(Appointment.id == appointment_id, Appointment.patient_id == patient.id))
     if not row:
         raise HTTPException(404, "Appointment not found")
-    if row.status == "completed":
-        raise HTTPException(409, "Completed appointments cannot be cancelled")
+    if row.status not in {"requested", "confirmed", "rescheduled", "checked_in", "waiting", "cancelled"}:
+        raise HTTPException(409, "This appointment cannot be cancelled in its current state")
     row.status = "cancelled"
     log_action(db, user.id, "portal.appointment.cancel", "appointment", row.id)
     db.commit(); db.refresh(row)
