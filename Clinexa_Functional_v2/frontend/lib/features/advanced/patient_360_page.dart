@@ -99,7 +99,7 @@ class _Patient360PageState extends State<Patient360Page> {
 
   Future<void> openMedicineCentre() async {
     if (patientId == null) return;
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => MedicineCentrePage(initialPatientId: patientId)));
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(appBar: AppBar(title: const Text('Medicine Centre')), body: MedicineCentrePage(initialPatientId: patientId))));
     await load360();
   }
 
@@ -133,7 +133,7 @@ class _Patient360PageState extends State<Patient360Page> {
     final patient = data?['patient'] is Map ? Map<String, dynamic>.from(data!['patient'] as Map) : null;
 
     return Material(
-      color: Colors.transparent,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: RefreshIndicator(
         onRefresh: load360,
         child: ListView(
@@ -153,7 +153,7 @@ class _Patient360PageState extends State<Patient360Page> {
             CxSurface(
               padding: EdgeInsets.all(14),
               child: Row(children: [
-                Container(width: 42, height: 42, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(13)), child: Icon(Icons.person_search_rounded, color: ClinexaTheme.primary)),
+                Container(width: 42, height: 42, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(13)), child: Icon(Icons.person_search_rounded, color: Theme.of(context).colorScheme.onPrimaryContainer)),
                 SizedBox(width: 12),
                 Expanded(
                   child: DropdownButtonFormField<String>(
