@@ -230,7 +230,7 @@ def confirm_prescription(
     ocr_id: str,
     payload: OcrPrescriptionConfirmRequest,
     db: Session = Depends(get_db),
-    user: User = Depends(require_permission("patient.clinical.write")),
+    user: User = Depends(require_permission("prescriptions.create")),
 ):
     ocr_row = db.get(OcrResult, ocr_id)
     if not ocr_row:
