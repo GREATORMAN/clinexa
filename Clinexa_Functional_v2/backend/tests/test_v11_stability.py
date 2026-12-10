@@ -57,3 +57,15 @@ def test_hospital_local_past_appointment_rejected(env):
         "start_at": (hospital_now()-timedelta(minutes=10)).isoformat(),
     })
     assert result.status_code == 422
+
+
+def test_patient_cannot_cancel_in_consultation(env):
+    from tests.test_v8_workflows import book
+    a, _ = book(env)
+    c, h, _, _, _ = env
+    for status in ("checked_in", "in_consultation"):
+        response = c.patch(f"/api/v1/appointments/{a['id']}/status", headers=h(),
+                           json={"status": status})
+        assert response.status_code == 200, response.text
+    response = c.post(f"/api/v1/portal/appointments/{a['id']}/cancel", headers=h("patient"))
+    assert response.status_code == 409
