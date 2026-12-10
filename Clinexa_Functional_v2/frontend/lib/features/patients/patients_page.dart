@@ -162,7 +162,7 @@ class _PatientsPageState extends State<PatientsPage> {
   }
 
   void open360(Map<String, dynamic> patient) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => Patient360Page(initialPatientId: patient['id']?.toString())));
+    Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(appBar: AppBar(title: const Text('Patient 360°')), body: Patient360Page(initialPatientId: patient['id']?.toString()))));
   }
 
   @override
