@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timedelta
+from datetime import datetime, timedelta
 from app.api.routes.appointments import hospital_now
 
 from fastapi import APIRouter, Depends, Query, HTTPException
@@ -14,8 +14,6 @@ from app.models.user import User
 from app.models.audit import AuditLog
 from app.models.clinical import Patient, Doctor, Appointment
 from app.models.operations import Invoice, Notification
-from app.models.care_task import CareTask
-from app.api.routes.appointments import hospital_now, Notification
 from app.models.care_task import CareTask
 from app.models.organization import Department
 from app.schemas.domain import DepartmentCreate
@@ -47,6 +45,7 @@ def dashboard(db: Session = Depends(get_db), user: User = Depends(require_permis
     return {
         "hospital_now": now.isoformat(),
         "visits_today": activity[-1]["count"],
+        "waiting_visits": db.scalar(select(func.count()).select_from(Appointment).where(appointment_scope, Appointment.status.in_(["checked_in", "waiting", "in_consultation"]))) or 0,
         "appointment_activity": activity,
         "today_schedule": [{**{c.name: getattr(row, c.name) for c in row.__table__.columns},
                             "patient_name": name} for row, name in schedule],
