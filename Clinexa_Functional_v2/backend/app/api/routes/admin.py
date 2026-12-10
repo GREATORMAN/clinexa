@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+from app.api.routes.appointments import hospital_now
 
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy import select, func
@@ -12,7 +13,8 @@ from app.models.account import UserAccountProfile
 from app.models.user import User
 from app.models.audit import AuditLog
 from app.models.clinical import Patient, Doctor, Appointment
-from app.models.operations import Invoice
+from app.models.operations import Invoice, Notification
+from app.models.care_task import CareTask
 from app.models.organization import Department
 from app.schemas.domain import DepartmentCreate
 
@@ -22,7 +24,34 @@ router = APIRouter(prefix="/admin", tags=["Administration"])
 @router.get("/dashboard")
 def dashboard(db: Session = Depends(get_db), user: User = Depends(require_permission("admin.dashboard"))):
     h = tenant_id(user)
+    now = hospital_now()
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    appointment_scope = Appointment.hospital_id == h
+
+    def daily_count(day):
+        return db.scalar(select(func.count()).select_from(Appointment).where(
+            appointment_scope, Appointment.start_at >= day,
+            Appointment.start_at < day + timedelta(days=1))) or 0
+
+    activity = []
+    for offset in range(6, -1, -1):
+        day = today - timedelta(days=offset)
+        activity.append({"date": day.date().isoformat(), "count": daily_count(day)})
+    schedule = db.execute(select(Appointment, Patient.full_name).join(
+        Patient, Patient.id == Appointment.patient_id).where(
+        appointment_scope, Patient.hospital_id == h,
+        Appointment.start_at >= today, Appointment.start_at < today + timedelta(days=1)
+        ).order_by(Appointment.start_at).limit(5)).all()
     return {
+        "hospital_now": now.isoformat(),
+        "visits_today": activity[-1]["count"],
+        "appointment_activity": activity,
+        "today_schedule": [{**{c.name: getattr(row, c.name) for c in row.__table__.columns},
+                            "patient_name": name} for row, name in schedule],
+        "active_care_tasks": db.scalar(select(func.count()).select_from(CareTask).where(
+            CareTask.hospital_id == h, CareTask.status.in_(["open", "in_progress"]))) or 0,
+        "unread_notifications": db.scalar(select(func.count()).select_from(Notification).where(
+            Notification.user_id == user.id, Notification.is_read == False)) or 0,
         "patients": db.scalar(select(func.count()).select_from(Patient).where(Patient.hospital_id == h)) or 0,
         "doctors": db.scalar(select(func.count()).select_from(Doctor).where(Doctor.hospital_id == h)) or 0,
         "appointments": db.scalar(select(func.count()).select_from(Appointment).where(Appointment.hospital_id == h)) or 0,
