@@ -1,0 +1,41 @@
+name: Clinexa V11 stability checks
+on:
+  push:
+    branches: [codex/clinexa-v11-stability]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Clinexa_Functional_v2/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt -c constraints-tested.txt
+      - run: python -m compileall -q app
+      - run: python -m pytest tests -q
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Clinexa_Functional_v2/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clinexa-v11-verified-web
+          path: Clinexa_Functional_v2/frontend/build/web
+          retention-days: 7
