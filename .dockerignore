@@ -9,9 +9,13 @@
 !Clinexa_Functional_v2/backend/app/**
 !Clinexa_Functional_v2/backend/alembic/
 !Clinexa_Functional_v2/backend/alembic/**
-!Clinexa_Functional_v2/webapp/
-!Clinexa_Functional_v2/webapp/frontend/
-!Clinexa_Functional_v2/webapp/frontend/**
+!Clinexa_Functional_v2/frontend/
+!Clinexa_Functional_v2/frontend/pubspec.yaml
+!Clinexa_Functional_v2/frontend/pubspec.lock
+!Clinexa_Functional_v2/frontend/lib/
+!Clinexa_Functional_v2/frontend/lib/**
+!Clinexa_Functional_v2/frontend/web/
+!Clinexa_Functional_v2/frontend/web/**
 **/__pycache__/
 **/*.pyc
 **/*.bak
