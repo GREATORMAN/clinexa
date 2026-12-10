@@ -30,6 +30,9 @@ async def chat(payload:AiChatRequest,db:Session=Depends(get_db),user:User=Depend
         perms = permission_codes(user)
         if "*" not in perms and "patient.clinical.read" not in perms:
             raise HTTPException(status_code=403, detail="Permission 'patient.clinical.read' required to query patient health records via AI")
+    perms = permission_codes(user)
+    if "*" not in perms and "ai.chat" not in perms:
+        raise HTTPException(403, "AI chat is not available in this workspace")
     return await chat_service(
         message=payload.message,
         patient_id=payload.patient_id,
