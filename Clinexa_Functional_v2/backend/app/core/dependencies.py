@@ -33,7 +33,18 @@ def get_current_user(request: Request, credentials: HTTPAuthorizationCredentials
     return user
 
 def permission_codes(user: User) -> set[str]:
-    return {p.code for role in user.roles for p in role.permissions}
+    permissions = set()
+    for role in user.roles:
+        codes = {p.code for p in role.permissions}
+        # Apply policy to existing grants without resetting unrelated roles.
+        if role.name == "Nurse":
+            codes.discard("documents.ocr")
+        if role.name in {"Doctor", "Hospital Administrator", "Super Administrator"}:
+            codes.add("ai.chat")
+        else:
+            codes.discard("ai.chat")
+        permissions.update(codes)
+    return permissions
 
 def require_permission(code: str):
     def checker(user: User = Depends(get_current_user)) -> User:
